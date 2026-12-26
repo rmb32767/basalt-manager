@@ -2,7 +2,7 @@
 
 BasaltManager is a Windows desktop launcher for the Basalt local large-language-model engine, rewritten in Rust. It brings engine installation, model management, launch parameters, built-in chat, run logs, WebUI and self-check into a single interface so you can get started quickly and use it day to day.
 
-Current version: 1.0.0.
+Current version: 1.1.0.
 
 > **Platform notice: this launcher supports Windows (64-bit) only. Linux, macOS and other operating systems are not supported.**
 
@@ -52,7 +52,7 @@ copy /Y mb.dll target\release\mb.dll
 installer\build_msi.bat
 ```
 
-The script uses WiX v4 to produce `dist\BasaltManager-1.0.0-x64.msi`, containing `basalt-launcher.exe`, `mb.dll`, the documentation and the third-party notices (`THIRD_PARTY_NOTICES.md`, `LICENSES\`).
+The script uses WiX v4 to produce `dist\BasaltManager-1.1.0-x64.msi`, containing `basalt-launcher.exe`, `mb.dll`, the documentation and the third-party notices (`THIRD_PARTY_NOTICES.md`, `LICENSES\`).
 
 ## Usage
 

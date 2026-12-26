@@ -598,7 +598,7 @@ impl BasaltApp {
             app.launch.set("max-context", "524288");
         }
         app.launch.auto_configure(&query_nvidia());
-        app.log("启动 BasaltManager 1.0.0");
+        app.log(&format!("启动 {} {}", APP_NAME, APP_VERSION));
         {
             let (cu, ct) = commit_bytes();
             let phys = total_ram_bytes();

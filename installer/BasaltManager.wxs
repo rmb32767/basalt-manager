@@ -8,7 +8,7 @@
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
 
-  <Package Name="BasaltManager" Language="2052" Codepage="936" Version="1.0.0.0" Manufacturer="BasaltManager" UpgradeCode="C1C424C4-7A7E-46FB-982E-53BEB8DBAC72" Scope="perUser"><!--
+  <Package Name="BasaltManager" Language="2052" Codepage="936" Version="1.1.0.0" Manufacturer="BasaltManager" UpgradeCode="C1C424C4-7A7E-46FB-982E-53BEB8DBAC72" Scope="perUser"><!--
       UAC-compliant package (limited privileges): per-user installs need no administrator
       rights; per-machine installs (ALLUSERS=1) ask for them. ALLUSERS is left empty by
       default (= per-user for silent installs) and set by the UI dialog:

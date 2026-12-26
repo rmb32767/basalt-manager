@@ -29,16 +29,16 @@ if defined WIX4 (
     -ext "%WIX4%\uiext\wixext4\WixToolset.UI.wixext.dll" ^
     -loc WixUI_zh-CN.wxl -loc ScopeUI_zh-CN.wxl -culture zh-cn ^
     -intermediatefolder obj -pdb obj\BasaltManager.wixpdb ^
-    -out "%OUT%\BasaltManager-1.0.0-x64.msi" BasaltManager.wxs
+    -out "%OUT%\BasaltManager-1.1.0-x64.msi" BasaltManager.wxs
 ) else (
   wix build -arch x64 -ext WixToolset.UI.wixext ^
     -loc WixUI_zh-CN.wxl -loc ScopeUI_zh-CN.wxl -culture zh-cn ^
     -intermediatefolder obj -pdb obj\BasaltManager.wixpdb ^
-    -out "%OUT%\BasaltManager-1.0.0-x64.msi" BasaltManager.wxs
+    -out "%OUT%\BasaltManager-1.1.0-x64.msi" BasaltManager.wxs
 )
 set "RC=%ERRORLEVEL%"
 popd
 if not "%RC%"=="0" exit /b %RC%
 
-echo [msi] Built %OUT%\BasaltManager-1.0.0-x64.msi
+echo [msi] Built %OUT%\BasaltManager-1.1.0-x64.msi
 endlocal

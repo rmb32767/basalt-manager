@@ -2,7 +2,7 @@
 
 BasaltManager 是一个面向 Basalt 本地大语言模型引擎的 Windows 桌面启动器（Rust 重写版）。它把引擎安装、模型管理、启动参数、内置对话、运行日志、WebUI 和自检整合到一个界面中，方便在本机快速上手和日常使用。
 
-当前版本：1.0.0。
+当前版本：1.1.0。
 
 > **平台声明：本启动器仅支持 Windows（64 位），不支持 Linux、macOS 或其他操作系统。**
 
@@ -52,7 +52,7 @@ copy /Y mb.dll target\release\mb.dll
 installer\build_msi.bat
 ```
 
-脚本使用 WiX v4 生成 `dist\BasaltManager-1.0.0-x64.msi`，安装包内包含 `basalt-launcher.exe`、`mb.dll`、说明文档以及第三方许可声明（`THIRD_PARTY_NOTICES.md`、`LICENSES\`）。
+脚本使用 WiX v4 生成 `dist\BasaltManager-1.1.0-x64.msi`，安装包内包含 `basalt-launcher.exe`、`mb.dll`、说明文档以及第三方许可声明（`THIRD_PARTY_NOTICES.md`、`LICENSES\`）。
 
 ## 使用
 
