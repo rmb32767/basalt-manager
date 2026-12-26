@@ -350,7 +350,7 @@ impl Manager {
                 self.sh.touch();
                 self.sh.emit_log("=== 智能唤醒：检测到请求，正在启动引擎…");
                 self.sh.emit_state();
-                spawn_ready_waiter(self.sh.clone(), gen, cfg.internal_port, Some("服务已恢复"));
+                spawn_ready_waiter(self.sh.clone(), gen, cfg.internal_port, Some("引擎已唤醒"));
             }
             Err(e) => {
                 self.sh.state.store(STATE_SLEEPING, Ordering::Relaxed);
@@ -371,8 +371,8 @@ impl Manager {
         let span = if secs >= 60 && secs % 60 == 0 { format!("{} 分钟", secs / 60) } else { format!("{} 秒", secs) };
         self.sh.emit_log(format!("=== 智能休眠：空闲达到 {}，已停止引擎", span));
         self.sh.emit_state();
-        tray::toast("Basalt 智能启动", "服务已休眠");
-        self.sh.emit_log("=== 智能休眠：已发送“服务已休眠”通知");
+        tray::toast("Basalt 智能启动", "引擎正在休眠中");
+        self.sh.emit_log("=== 智能休眠：已发送“引擎正在休眠中”通知");
     }
 
     fn tick(&mut self) {
@@ -450,16 +450,41 @@ fn manager_main(sh: Arc<Shared>, cmd_rx: Receiver<Cmd>) {
     }
 }
 
-/// 等待引擎内部端口就绪：就绪后把状态切到 RUNNING（可选发送“服务已恢复”吐司）。
+/// 检测引擎内部端口 HTTP /health 是否报告权重加载完成。
+/// 引擎的 HTTP 监听在模型权重加载前就已开放，仅做 TCP 连接探测会把
+/// “服务已恢复”吐司提前数十秒发出；/health 在加载期间返回 "loaded": false
+/// （默认 200，或 --health-loading 503 时的 503），loaded=true 才是真正可用。
+fn health_ready(port: i32) -> bool {
+    let addr = SocketAddr::from(([127, 0, 0, 1], port.max(1) as u16));
+    let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_millis(300)) else { return false };
+    let _ = s.set_read_timeout(Some(Duration::from_millis(500)));
+    let req = format!("GET /health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n", port);
+    if s.write_all(req.as_bytes()).is_err() {
+        return false;
+    }
+    let mut resp = Vec::new();
+    if s.read_to_end(&mut resp).is_err() && resp.is_empty() {
+        return false;
+    }
+    let text = String::from_utf8_lossy(&resp);
+    let Some((_, body)) = text.split_once("\r\n\r\n") else { return false };
+    if body.contains("\"loaded\"") {
+        let compact: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+        return compact.contains("\"loaded\":true");
+    }
+    // 旧版引擎无 loaded 字段时回退为端口可达
+    true
+}
+
+/// 等待引擎真正就绪（/health loaded=true）：之后才切到 RUNNING（可选发送“服务已恢复”吐司）。
 fn spawn_ready_waiter(sh: Arc<Shared>, gen: u64, port: i32, toast_text: Option<&'static str>) {
     let _ = std::thread::Builder::new().name("smart-ready".into()).spawn(move || {
         let deadline = Instant::now() + Duration::from_secs(300);
-        let addr = SocketAddr::from(([127, 0, 0, 1], port.max(1) as u16));
         loop {
             if sh.gen.load(Ordering::Relaxed) != gen || sh.state.load(Ordering::Relaxed) != STATE_STARTING {
                 return;
             }
-            if TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok() {
+            if health_ready(port) {
                 if sh.gen.load(Ordering::Relaxed) == gen
                     && sh
                         .state

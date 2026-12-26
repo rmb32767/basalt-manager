@@ -160,8 +160,12 @@
           <!-- Launcher executable + shortcuts (all-users or per-user per install context) -->
           <Component Id="MainExecutable" Guid="291F256D-81B6-4D9D-9A9F-F7C8557396A7" Bitness="always64">
             <File Id="BasaltLauncherRsExe" Name="basalt-launcher.exe" Source="..\target\release\basalt-launcher.exe" KeyPath="yes">
-              <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="BasaltManager" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" Advertise="no" />
-              <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuDir" Name="BasaltManager" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" Advertise="no" />
+              <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="BasaltManager" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" Advertise="no">
+                <ShortcutProperty Key="System.AppUserModel.ID" Value="BasaltManager.Launcher" />
+              </Shortcut>
+              <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuDir" Name="BasaltManager" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" Advertise="no">
+                <ShortcutProperty Key="System.AppUserModel.ID" Value="BasaltManager.Launcher" />
+              </Shortcut>
             </File>
           </Component>
 

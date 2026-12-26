@@ -51,6 +51,11 @@ fn main() -> eframe::Result<()> {
             SetErrorMode, SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX, SEM_NOOPENFILEERRORBOX,
         };
         SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+        // 固定 AUMID：Win10/11 现代吐司通知需要进程级 AppUserModelID，
+        // 与 MSI 开始菜单快捷方式的 System.AppUserModel.ID 一致。
+        use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
+        let aumid = wide("BasaltManager.Launcher");
+        let _ = SetCurrentProcessExplicitAppUserModelID(aumid.as_ptr());
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let first = args
