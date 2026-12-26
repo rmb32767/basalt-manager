@@ -1,0 +1,203 @@
+<!--
+  BasaltManager MSI installer (WiX v4) — Rust edition
+  Dual-scope package (Windows Installer 5 single package authoring):
+    - "Only for me"    : per-user,  %LOCALAPPDATA%\Programs\BasaltManager, no administrator rights
+    - "All users"      : per-machine, %ProgramFiles%\BasaltManager, requires administrator rights
+  UI: one licence agreement dialog with the scope choice; no further pages.
+  Build with installer\build_msi.bat
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package Name="BasaltManager" Language="2052" Codepage="936" Version="1.0.0.0" Manufacturer="BasaltManager" UpgradeCode="C1C424C4-7A7E-46FB-982E-53BEB8DBAC72" Scope="perUser"><!--
+      UAC-compliant package (limited privileges): per-user installs need no administrator
+      rights; per-machine installs (ALLUSERS=1) ask for them. ALLUSERS is left empty by
+      default (= per-user for silent installs) and set by the UI dialog:
+        "all users" -> ALLUSERS=1  (per-machine)
+        "only me"   -> ALLUSERS="" (per-user)
+    -->
+    <SummaryInformation Codepage="936" />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="已安装更新版本的 [ProductName]，无法继续安装。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Empty by default: silent install without properties = per-user -->
+    <Property Id="ALLUSERS" Secure="yes" />
+    <!-- Scope selected in the UI dialog; default is "all users" -->
+    <Property Id="InstallScope" Value="permachine" />
+
+    <!-- Resolve the install folder from the chosen scope before costing -->
+    <CustomAction Id="SetInstallDirMachine" Property="INSTALLDIR" Value="[ProgramFiles64Folder]BasaltManager" Execute="immediate" />
+    <CustomAction Id="SetInstallDirUser" Property="INSTALLDIR" Value="[LocalAppDataFolder]Programs\BasaltManager" Execute="immediate" />
+
+    <!-- Add/Remove Programs -->
+    <Icon Id="AppIcon.ico" SourceFile="..\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPCONTACT" Value="BasaltManager" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/rmb32767/basalt-manager" />
+    <Property Id="ARPCOMMENTS" Value="Basalt 本地大语言模型引擎启动器（Rust 版，仅支持 Windows 64 位）" />
+
+    <!-- Show the install location in Apps & Features -->
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLDIR]" After="CostFinalize" Sequence="execute" />
+
+    <!--
+      Single dialog: licence agreement + install scope.
+      With ALLUSERS empty (per-user) Windows Installer redirects DesktopFolder /
+      ProgramMenuFolder to the user's folders and HKMU registry entries to HKCU;
+      with ALLUSERS=1 they go to the all-users locations / HKLM.
+    -->
+    <UI Id="BasaltUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Property Id="WixUI_Mode" Value="Minimal" />
+
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="WaitForCostingDlg" />
+      <DialogRef Id="OutOfDiskDlg" />
+      <DialogRef Id="OutOfRbDiskDlg" />
+
+      <Dialog Id="ScopeEulaDlg" Width="370" Height="270" Title="!(loc.ScopeEulaDlg_Title)">
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="Title" Type="Text" X="130" Y="6" Width="225" Height="22" Transparent="yes" NoPrefix="yes" Text="!(loc.ScopeEulaDlgTitle)" />
+        <Control Id="LicenseText" Type="ScrollableText" X="130" Y="30" Width="226" Height="110" Sunken="yes" TabSkip="no">
+          <Text SourceFile="license.rtf" />
+        </Control>
+        <Control Id="ScopeRadios" Type="RadioButtonGroup" X="130" Y="146" Width="226" Height="42" Property="InstallScope" TabSkip="no">
+          <RadioButtonGroup Property="InstallScope">
+            <RadioButton Value="permachine" X="0" Y="0" Width="226" Height="16" Text="!(loc.ScopeEulaDlgPerMachine)" />
+            <RadioButton Value="peruser" X="0" Y="22" Width="226" Height="16" Text="!(loc.ScopeEulaDlgPerUser)" />
+          </RadioButtonGroup>
+        </Control>
+        <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="130" Y="196" Width="226" Height="18" CheckBoxValue="1" Property="LicenseAccepted" Text="!(loc.ScopeEulaDlgLicenseAccepted)" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Print" Type="PushButton" X="88" Y="243" Width="56" Height="17" Text="!(loc.WixUIPrint)">
+          <Publish Event="DoAction" Value="WixUIPrintEula_$(sys.BUILDARCHSHORT)" />
+        </Control>
+        <Control Id="Install" Type="PushButton" ElevationShield="yes" X="212" Y="243" Width="80" Height="17" Default="yes" Hidden="yes" Text="!(loc.ScopeEulaDlgInstall)" DisableCondition="LicenseAccepted &lt;&gt; &quot;1&quot;" EnableCondition="LicenseAccepted = &quot;1&quot;" ShowCondition="InstallScope = &quot;permachine&quot;">
+          <Publish Property="ALLUSERS" Value="1" Order="1" Condition="InstallScope = &quot;permachine&quot;" />
+          <Publish Property="ALLUSERS" Value="{}" Order="2" Condition="InstallScope = &quot;peruser&quot;" />
+          <Publish Event="SpawnWaitDialog" Value="WaitForCostingDlg" Order="4" Condition="!(wix.WixUICostingPopupOptOut) OR CostingComplete = 1" />
+          <Publish Event="EndDialog" Value="Return" Order="5" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="SpawnDialog" Value="OutOfRbDiskDlg" Order="6" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" />
+          <Publish Event="EndDialog" Value="Return" Order="7" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+          <Publish Event="EnableRollback" Value="False" Order="8" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+          <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Order="9" Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" />
+          
+          
+          
+        </Control>
+        <Control Id="InstallNoShield" Type="PushButton" ElevationShield="no" X="212" Y="243" Width="80" Height="17" Default="yes" Hidden="yes" Text="!(loc.ScopeEulaDlgInstall)" DisableCondition="LicenseAccepted &lt;&gt; &quot;1&quot;" EnableCondition="LicenseAccepted = &quot;1&quot;" ShowCondition="InstallScope = &quot;peruser&quot;">
+          <Publish Property="ALLUSERS" Value="1" Order="1" Condition="InstallScope = &quot;permachine&quot;" />
+          <Publish Property="ALLUSERS" Value="{}" Order="2" Condition="InstallScope = &quot;peruser&quot;" />
+          <Publish Event="SpawnWaitDialog" Value="WaitForCostingDlg" Order="4" Condition="!(wix.WixUICostingPopupOptOut) OR CostingComplete = 1" />
+          <Publish Event="EndDialog" Value="Return" Order="5" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="SpawnDialog" Value="OutOfRbDiskDlg" Order="6" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" />
+          <Publish Event="EndDialog" Value="Return" Order="7" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+          <Publish Event="EnableRollback" Value="False" Order="8" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+          <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Order="9" Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" />
+          
+          
+          
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+
+      <InstallUISequence>
+        <Show Dialog="ScopeEulaDlg" Before="ProgressDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+
+      <Property Id="ARPNOMODIFY" Value="1" />
+    </UI>
+    <UIRef Id="WixUI_Common" />
+
+    
+
+    <Feature Id="MainFeature" Title="BasaltManager" Level="1" Display="expand" AllowAdvertise="no">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="MiniBlink" />
+      <ComponentRef Id="Documents" />
+      <ComponentRef Id="InstallDirFolder" />
+      <ComponentRef Id="ProgramMenuFolder" />
+    </Feature>
+
+    <!--
+      Per-machine only (ALLUSERS=1): grant the built-in Users group modify rights on the
+      install folder so every user can save config.json / logs next to the executable.
+      Per-user installs live in the user's own profile and skip this action.
+    -->
+    <CustomAction Id="GrantInstallDirAcl" Directory="INSTALLDIR" ExeCommand="icacls &quot;.&quot; /grant *S-1-5-32-545:(OI)(CI)M /Q" Execute="deferred" Impersonate="yes" Return="check" />
+    <InstallExecuteSequence>
+      <Custom Action="SetInstallDirMachine" Before="CostFinalize" Condition="ALLUSERS=1" />
+      <Custom Action="SetInstallDirUser" Before="CostFinalize" Condition="ALLUSERS&lt;&gt;1" />
+      <Custom Action="GrantInstallDirAcl" After="InstallFiles" Condition="ALLUSERS=1" />
+    </InstallExecuteSequence>
+
+  
+      <!--
+        INSTALLDIR is resolved by the SetProperty actions above:
+          per-machine: C:\Program Files\BasaltManager
+          per-user   : %LOCALAPPDATA%\Programs\BasaltManager
+      -->
+      <Directory Id="INSTALLDIR" Name="BasaltManager">
+
+          <!-- Launcher executable + shortcuts (all-users or per-user per install context) -->
+          <Component Id="MainExecutable" Guid="291F256D-81B6-4D9D-9A9F-F7C8557396A7" Bitness="always64">
+            <File Id="BasaltLauncherRsExe" Name="basalt-launcher.exe" Source="..\target\release\basalt-launcher.exe" KeyPath="yes">
+              <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="BasaltManager" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" Advertise="no" />
+              <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuDir" Name="BasaltManager" WorkingDirectory="INSTALLDIR" Icon="AppIcon.ico" Advertise="no" />
+            </File>
+          </Component>
+
+          <!-- Built-in WebUI runtime (miniblink) -->
+          <Component Id="MiniBlink" Guid="73E54D40-B9D5-453A-9343-BD9B996BFAE6" Bitness="always64">
+            <File Id="MbDll" Name="mb.dll" Source="..\mb.dll" KeyPath="yes" />
+          </Component>
+
+          <!-- Documentation -->
+          <Component Id="Documents" Guid="9EE3CC13-3CCB-4F10-8E79-7184371A366F" Bitness="always64">
+            <File Id="ReadmeZh" Name="README.md" Source="..\README.md" KeyPath="yes" />
+            <File Id="ReadmeEn" Name="README_EN.md" Source="..\README_EN.md" />
+          </Component>
+
+          <!--
+            The launcher stores config.json, presets.json, logs and downloaded files next to
+            the executable. In a per-machine install (Program Files) standard users cannot
+            write there, so grant Users write access to the install folder. Per-user installs
+            live in the user's own profile and need no ACL change (component is skipped).
+          -->
+          <Component Id="InstallDirFolder" Bitness="always64">
+            <CreateFolder />
+            <RegistryValue Root="HKMU" Key="Software\BasaltManager" Name="InstallDir" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+          </Component>
+
+      </Directory>
+
+      <!-- Desktop (all-users desktop or current user's desktop, per install context) -->
+      <StandardDirectory Id="DesktopFolder" />
+
+      <!-- Start Menu folder (all-users or current user's, per install context) -->
+      <StandardDirectory Id="ProgramMenuFolder">
+        <Directory Id="ProgramMenuDir" Name="BasaltManager">
+          <Component Id="ProgramMenuFolder" Bitness="always64">
+            <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
+            <RegistryValue Root="HKMU" Key="Software\BasaltManager" Name="StartMenuFolder" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </StandardDirectory>
+    </Package>
+</Wix>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="zh-cn" Codepage="936">
+    <String Id="ScopeEulaDlg_Title" Overridable="yes" Value="[ProductName] 安装程序" />
+    <String Id="ScopeEulaDlgTitle" Overridable="yes" Value="{\WixUI_Font_Title}请阅读许可协议" />
+    <String Id="ScopeEulaDlgLicenseAccepted" Overridable="yes" Value="我接受许可协议中的条款(&amp;A)" />
+    <String Id="ScopeEulaDlgPerMachine" Overridable="yes" Value="为所有用户安装（需要管理员权限）" />
+    <String Id="ScopeEulaDlgPerUser" Overridable="yes" Value="仅为我安装（无需管理员权限）" />
+    <String Id="ScopeEulaDlgInstall" Overridable="yes" Value="安装(&amp;I)" />
+</WixLocalization>

@@ -1,0 +1,21 @@
+# 构建产物
+/target/
+/dist/
+*.msi
+*.wixpdb
+installer/obj/
+installer/license.rtf
+
+# 本机运行期数据（含个人路径/会话/日志）
+config.json
+cookies.dat
+presets.json
+logs/
+webui_ie/
+downloads/
+
+# 本机工具链配置（含绝对路径，不随仓库发布）
+/.cargo/
+
+# 归档（不随仓库发布）
+/archive/
