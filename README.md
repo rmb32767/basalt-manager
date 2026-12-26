@@ -52,7 +52,7 @@ copy /Y mb.dll target\release\mb.dll
 installer\build_msi.bat
 ```
 
-脚本使用 WiX v4 生成 `dist\BasaltManager-1.0.0-x64.msi`，安装包内包含 `basalt-launcher.exe`、`mb.dll` 与说明文档。
+脚本使用 WiX v4 生成 `dist\BasaltManager-1.0.0-x64.msi`，安装包内包含 `basalt-launcher.exe`、`mb.dll`、说明文档以及第三方许可声明（`THIRD_PARTY_NOTICES.md`、`LICENSES\`）。
 
 ## 使用
 
@@ -87,6 +87,13 @@ installer\build_msi.bat
 - 下载源支持官方 GitHub 发布页；网络受限时会自动尝试公共镜像。
 - GPU 监控优先通过 NVML（`nvml.dll`）直接读取，不依赖 `nvidia-smi.exe` 子进程。
 
-## 许可
+## 许可与第三方组件
 
 请按 Basalt 引擎及相关依赖各自的许可证使用。本项目源码仅用于本地启动与管理 Basalt 模型。
+
+本软件内置的 WebUI 使用 **miniblink**（`mb.dll`，官方 64 位二进制，未修改）：
+
+- miniblink（miniblink49）：Copyright 2019 weolar，**Apache License 2.0**，项目地址 https://github.com/weolar/miniblink49 ，许可全文见 [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)。
+- miniblink 基于 Chromium/Blink 构建，内嵌的 Chromium 及其他第三方组件分别遵循 BSD 3-Clause 等各自许可，详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`licenses/Chromium-BSD-3-Clause.txt`](licenses/Chromium-BSD-3-Clause.txt)。
+
+上述第三方声明与许可全文会随 MSI 安装包一并安装到安装目录（`THIRD_PARTY_NOTICES.md` 与 `LICENSES\`）。

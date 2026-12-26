@@ -295,6 +295,8 @@ pub struct BasaltApp {
     pub ui_test_shot: bool,
     // Markdown 渲染自测（mdtest <dir>|1|2）
     pub md_test_dir: String,
+    pub md_test_started: Option<Instant>,
+    pub md_test_hold: f64,
     pub nav_settings_open: bool,
     pub nav_launch_open: bool,
     pub logo_tex: Option<egui::TextureHandle>,
@@ -557,6 +559,11 @@ impl BasaltApp {
                     String::new()
                 }
             },
+            md_test_started: None,
+            md_test_hold: std::env::var("BASALT_MDTEST_HOLD")
+                .ok()
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(0.0),
             nav_settings_open: false,
             nav_launch_open: false,
             logo_tex: load_logo(&cc.egui_ctx),
@@ -3623,7 +3630,13 @@ impl eframe::App for BasaltApp {
                 if let Some(buf) = image::RgbaImage::from_raw(w as u32, h as u32, img.as_raw().to_vec()) {
                     let _ = buf.save(Path::new(&self.md_test_dir).join("md.png"));
                 }
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                if self.md_test_hold > 0.0 {
+                    if self.md_test_started.is_none() {
+                        self.md_test_started = Some(Instant::now());
+                    }
+                } else {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
             }
         }
         self.poll_backgrounds();
@@ -4015,6 +4028,13 @@ impl eframe::App for BasaltApp {
             if self.ui_test_ticks >= 40 && !self.ui_test_shot {
                 self.ui_test_shot = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+            }
+            if self.md_test_hold > 0.0 {
+                if let Some(t0) = self.md_test_started {
+                    if t0.elapsed().as_secs_f64() >= self.md_test_hold {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    }
+                }
             }
         } else if !self.ui_test_dir.is_empty() {
             self.ui_test_ticks += 1;
@@ -4875,6 +4895,17 @@ impl BasaltApp {
                     if link.clicked() {
                         open_link = true;
                     }
+                    ui.add_space(6.0);
+                    ui.label(
+                        RichText::new("第三方组件：miniblink (Apache-2.0) · Chromium (BSD-3-Clause)")
+                            .size(11.0)
+                            .color(theme::FAINT),
+                    );
+                    ui.label(
+                        RichText::new("许可全文见安装目录 THIRD_PARTY_NOTICES.md 与 LICENSES 目录")
+                            .size(11.0)
+                            .color(theme::FAINT),
+                    );
                     ui.add_space(14.0);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if theme::button(ui, "关闭", theme::Btn::Normal, true, 0.0, 28.0).clicked() {

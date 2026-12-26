@@ -131,6 +131,8 @@
       <ComponentRef Id="MainExecutable" />
       <ComponentRef Id="MiniBlink" />
       <ComponentRef Id="Documents" />
+      <ComponentRef Id="ThirdPartyNotices" />
+      <ComponentRef Id="ThirdPartyLicenseTexts" />
       <ComponentRef Id="InstallDirFolder" />
       <ComponentRef Id="ProgramMenuFolder" />
     </Feature>
@@ -173,6 +175,17 @@
             <File Id="ReadmeZh" Name="README.md" Source="..\README.md" KeyPath="yes" />
             <File Id="ReadmeEn" Name="README_EN.md" Source="..\README_EN.md" />
           </Component>
+
+          <!-- Third-party notices: miniblink (Apache-2.0) / Chromium (BSD-3-Clause) -->
+          <Component Id="ThirdPartyNotices" Guid="8D6D41F1-AF79-4BA9-8C99-A565ED9E1767" Bitness="always64">
+            <File Id="ThirdPartyNoticesMd" Name="THIRD_PARTY_NOTICES.md" Source="..\THIRD_PARTY_NOTICES.md" KeyPath="yes" />
+          </Component>
+          <Directory Id="LICENSEFOLDER" Name="LICENSES">
+            <Component Id="ThirdPartyLicenseTexts" Guid="9D94D86D-B30B-411D-8E9F-E9E5292428E8" Bitness="always64">
+              <File Id="Apache20Txt" Name="Apache-2.0.txt" Source="..\licenses\Apache-2.0.txt" KeyPath="yes" />
+              <File Id="ChromiumBsdTxt" Name="Chromium-BSD-3-Clause.txt" Source="..\licenses\Chromium-BSD-3-Clause.txt" />
+            </Component>
+          </Directory>
 
           <!--
             The launcher stores config.json, presets.json, logs and downloaded files next to

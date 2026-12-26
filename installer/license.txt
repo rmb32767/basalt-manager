@@ -18,7 +18,10 @@ BasaltManager 最终用户许可协议
 
 三、第三方组件与依赖
 
-1. 本软件内置或依赖的第三方组件（包括但不限于 miniblink 运行库 mb.dll 等）分别受其各自的开源许可或商业许可约束，相关权利归各自权利人所有。
+1. 本软件内置或依赖的第三方组件分别受其各自的开源许可或商业许可约束，相关权利归各自权利人所有。其中：
+   - miniblink 运行库（mb.dll，未修改的官方 64 位二进制，Copyright 2019 weolar）依据 Apache License 2.0 授权，项目地址 https://github.com/weolar/miniblink49 ；
+   - miniblink 所基于的 Chromium/Blink 及其他内嵌组件分别依据 BSD 3-Clause 等各自的开源许可授权。
+   上述许可全文与完整声明随安装包一并提供，见安装目录下的 THIRD_PARTY_NOTICES.md 及 LICENSES 目录。
 2. Basalt 引擎及其模型文件不包含在本软件中，需由您自行获取并安装，其使用须遵守相应的许可协议。本软件仅提供安装、配置、启动等辅助功能，不对引擎及模型本身的功能、性能、安全性或合法性作出任何担保。
 
 四、数据与隐私

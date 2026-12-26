@@ -85,13 +85,15 @@ fn main() -> eframe::Result<()> {
     // 单实例互斥量（与 VB 版同名，便于互相激活）；测试模式（chattest/uitest/runmock）不占互斥量
     let win_title = format!("{} {}", APP_NAME, APP_VERSION);
     let is_test_mode = matches!(first.as_str(), "chattest" | "uitest" | "runmock" | "webuitest" | "smarttest" | "mdtest");
+    // 调试/录制用途：设置 BASALT_MULTI_INSTANCE=1 可跳过单实例互斥量，启动独立实例。
+    let skip_single_instance = is_test_mode || std::env::var_os("BASALT_MULTI_INSTANCE").is_some();
     if !is_test_mode {
         tray::ensure_init();
     }
     #[cfg(windows)]
     let mutex = {
         let mut h: windows_sys::Win32::Foundation::HANDLE = std::ptr::null_mut();
-        if !is_test_mode {
+        if !skip_single_instance {
             unsafe {
                 let name = wide("Local\\BasaltLauncher_SingleInstance");
                 let m = CreateMutexW(std::ptr::null(), 1, name.as_ptr());

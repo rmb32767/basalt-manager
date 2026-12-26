@@ -52,7 +52,7 @@ copy /Y mb.dll target\release\mb.dll
 installer\build_msi.bat
 ```
 
-The script uses WiX v4 to produce `dist\BasaltManager-1.0.0-x64.msi`, containing `basalt-launcher.exe`, `mb.dll` and the documentation.
+The script uses WiX v4 to produce `dist\BasaltManager-1.0.0-x64.msi`, containing `basalt-launcher.exe`, `mb.dll`, the documentation and the third-party notices (`THIRD_PARTY_NOTICES.md`, `LICENSES\`).
 
 ## Usage
 
@@ -87,6 +87,13 @@ Command-line diagnostics: `basalt-launcher.exe selfcheck [report file]`, `basalt
 - Download sources support the official GitHub release pages; public mirrors are tried automatically when the network is restricted.
 - GPU monitoring reads NVML (`nvml.dll`) directly instead of spawning `nvidia-smi.exe`.
 
-## Licence
+## Licence and third-party components
 
 Use the Basalt engine and its dependencies under their respective licences. This project's source code is intended only for launching and managing local Basalt models.
+
+The built-in WebUI uses **miniblink** (`mb.dll`, official x64 binary, unmodified):
+
+- miniblink (miniblink49): Copyright 2019 weolar, **Apache License 2.0**, https://github.com/weolar/miniblink49 ; full licence text in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
+- miniblink is built on Chromium/Blink; Chromium and other embedded components remain under their respective licences (Chromium: BSD 3-Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`licenses/Chromium-BSD-3-Clause.txt`](licenses/Chromium-BSD-3-Clause.txt).
+
+These notices and licence texts are installed alongside the application by the MSI (`THIRD_PARTY_NOTICES.md` and `LICENSES\`).

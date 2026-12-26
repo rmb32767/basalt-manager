@@ -745,12 +745,14 @@ impl BasaltApp {
             let _ = std::fs::create_dir_all(&dir);
             self.allow_close = true;
             self.page = Page::Chat;
-            let sample = if part == "3" {
-                MD_SAMPLE_3
+            let sample: String = if part == "4" {
+                format!("{}\n\n{}\n\n{}", MD_SAMPLE_1, MD_SAMPLE_2, MD_SAMPLE_3)
+            } else if part == "3" {
+                MD_SAMPLE_3.to_string()
             } else if part == "2" {
-                MD_SAMPLE_2
+                MD_SAMPLE_2.to_string()
             } else {
-                MD_SAMPLE_1
+                MD_SAMPLE_1.to_string()
             };
             let (y, mo, d, h, mi, s) = crate::selfcheck::local_now();
             let now = format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}+08:00", y, mo, d, h, mi, s);
@@ -763,7 +765,7 @@ impl BasaltApp {
             };
             conv.messages.push(ChatMessage {
                 role: "assistant".into(),
-                content: sample.to_string(),
+                content: sample.clone(),
                 think_ms: -1,
                 ..Default::default()
             });
