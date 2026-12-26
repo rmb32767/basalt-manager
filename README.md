@@ -89,9 +89,9 @@ installer\build_msi.bat
 
 ## 许可与第三方组件
 
-请按 Basalt 引擎及相关依赖各自的许可证使用。本项目源码仅用于本地启动与管理 Basalt 模型。
+本项目（BasaltManager 启动器）采用 **MIT License**，许可全文见 [`LICENSE`](LICENSE)。
 
-本软件内置的 WebUI 使用 **miniblink**（`mb.dll`，官方 64 位二进制，未修改）：
+本软件内置的 WebUI 使用 **miniblink**（`mb.dll`，官方 64 位二进制，未修改）。以下第三方组件不受 MIT 许可覆盖，仍按各自原始许可授权：
 
 - miniblink（miniblink49）：Copyright 2019 weolar，**Apache License 2.0**，项目地址 https://github.com/weolar/miniblink49 ，许可全文见 [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)。
 - miniblink 基于 Chromium/Blink 构建，内嵌的 Chromium 及其他第三方组件分别遵循 BSD 3-Clause 等各自许可，详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`licenses/Chromium-BSD-3-Clause.txt`](licenses/Chromium-BSD-3-Clause.txt)。

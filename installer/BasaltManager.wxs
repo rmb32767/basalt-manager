@@ -174,6 +174,7 @@
           <Component Id="Documents" Guid="9EE3CC13-3CCB-4F10-8E79-7184371A366F" Bitness="always64">
             <File Id="ReadmeZh" Name="README.md" Source="..\README.md" KeyPath="yes" />
             <File Id="ReadmeEn" Name="README_EN.md" Source="..\README_EN.md" />
+            <File Id="MitLicense" Name="LICENSE" Source="..\LICENSE" />
           </Component>
 
           <!-- Third-party notices: miniblink (Apache-2.0) / Chromium (BSD-3-Clause) -->

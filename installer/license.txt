@@ -1,50 +1,30 @@
-BasaltManager 最终用户许可协议
+MIT License
 
-版本：1.1.0
-适用软件：BasaltManager（Basalt 本地大语言模型引擎启动器）
+Copyright (c) 2026 rmb32767
 
-请在安装或使用本软件前仔细阅读本协议。本协议是您与本软件作者之间关于安装、使用本软件的法律协议。点击“安装”或实际使用本软件，即表示您已阅读、理解并同意接受本协议全部条款的约束。如果您不同意本协议的任何内容，请点击“取消”并停止安装或使用本软件。
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-一、许可授予
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-1. 本软件免费提供。作者授予您一项非独占、不可转让、可撤销的许可，允许您在 Windows 64 位操作系统上安装和使用本软件，用于管理本机运行的 Basalt 引擎及其模型。
-2. 您可以自由复制和分发本软件的原始安装包，但不得删除或修改本软件中的版权声明、本协议及其他权利声明，不得将本软件用于商业销售、付费捆绑或任何形式的收费分发，除非事先获得作者的书面许可。
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-二、使用限制
+第三方组件说明（不适用 MIT 许可）
 
-1. 本软件仅支持 Windows 64 位操作系统，不支持 Linux、macOS 或其他操作系统。
-2. 您不得对本软件进行反向工程、反编译、反汇编或以其他方式尝试获取源代码（法律法规明确允许的除外）；不得修改、出租、出借、出售本软件，或基于本软件制作衍生作品。
-3. 您不得利用本软件从事任何违反中华人民共和国法律法规或您所在地区法律法规的活动，不得利用本软件生成、存储、传播违法或侵权内容。
+本软件内置或依赖的第三方组件分别受其各自的开源许可约束，相关权利归各自权利人所有：
+- miniblink 运行库（mb.dll，未修改的官方 64 位二进制，Copyright 2019 weolar）依据 Apache License 2.0 授权，项目地址 https://github.com/weolar/miniblink49 ；
+- miniblink 所基于的 Chromium/Blink 及其他内嵌组件分别依据 BSD 3-Clause 等各自的开源许可授权。
 
-三、第三方组件与依赖
-
-1. 本软件内置或依赖的第三方组件分别受其各自的开源许可或商业许可约束，相关权利归各自权利人所有。其中：
-   - miniblink 运行库（mb.dll，未修改的官方 64 位二进制，Copyright 2019 weolar）依据 Apache License 2.0 授权，项目地址 https://github.com/weolar/miniblink49 ；
-   - miniblink 所基于的 Chromium/Blink 及其他内嵌组件分别依据 BSD 3-Clause 等各自的开源许可授权。
-   上述许可全文与完整声明随安装包一并提供，见安装目录下的 THIRD_PARTY_NOTICES.md 及 LICENSES 目录。
-2. Basalt 引擎及其模型文件不包含在本软件中，需由您自行获取并安装，其使用须遵守相应的许可协议。本软件仅提供安装、配置、启动等辅助功能，不对引擎及模型本身的功能、性能、安全性或合法性作出任何担保。
-
-四、数据与隐私
-
-1. 本软件的配置、日志、会话记录等数据保存在您的本机，作者不会主动收集或上传上述数据。
-2. 本软件在下载引擎、模型或访问网络资源时，会连接您配置的下载源或相关第三方网站，此类网络行为受相应网站的服务条款与隐私政策约束。
-
-五、免责声明
-
-本软件按“现状”提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性、准确性及不侵权的担保。在适用法律允许的最大范围内，作者不对因使用或无法使用本软件而导致的任何直接、间接、偶然、特殊或必然的损失承担责任，包括但不限于数据丢失、模型或文件损坏、设备故障、利润损失或业务中断。
-
-六、责任限制
-
-在任何情况下，作者就本协议所承担的全部责任不超过您为获得本软件所实际支付的费用（如有）。本软件为免费提供，因此该金额为零。
-
-七、协议终止
-
-如果您违反本协议的任何条款，本协议将自动终止，您应立即停止使用并删除本软件的全部副本。您也可以随时通过卸载程序移除本软件，从而终止本协议。
-
-八、其他条款
-
-1. 本协议适用中华人民共和国法律。因本协议引起的或与本协议有关的争议，双方应友好协商解决；协商不成的，提交作者所在地有管辖权的人民法院解决。
-2. 本协议任何条款被认定为无效或不可执行的，不影响其余条款的效力。
-3. 作者保留对本协议的最终解释权，并有权根据软件版本更新本协议；更新后的协议随新版本软件一并发布。
-
-如您同意以上全部条款，请勾选“我接受许可协议中的条款”并点击“安装”。
+上述许可全文与完整声明随安装包一并提供，见安装目录下的 THIRD_PARTY_NOTICES.md 及 LICENSES 目录。
+Basalt 引擎及其模型文件不包含在本软件中，需由您自行获取并遵守其相应许可。

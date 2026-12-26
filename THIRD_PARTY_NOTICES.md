@@ -1,7 +1,7 @@
 # 第三方组件与开源许可声明 / Third-Party Notices
 
-BasaltManager 的安装包与源码仓库包含下列第三方组件。各组件分别受其各自的开源许可约束，
-相关版权归各自权利人所有。
+BasaltManager 本体采用 MIT License（见 `LICENSE`）。安装包与源码仓库还包含下列第三方组件，
+这些组件不受 MIT 许可覆盖，分别受其各自的开源许可约束，相关版权归各自权利人所有。
 
 ## 1. miniblink（`mb.dll`）
 
@@ -32,7 +32,9 @@ Basalt 引擎及其模型文件不包含在本软件中，需由用户自行获�
 
 # Third-Party Notices (English)
 
-BasaltManager bundles the following third-party component:
+BasaltManager itself is licensed under the MIT License (see `LICENSE`). The installer and
+repository also bundle the following third-party components, which are NOT covered by the MIT
+License and remain under their respective licences:
 
 - **miniblink** (`mb.dll`, official x64 build `mb132_x64.dll`, unmodified):
   Copyright 2019 weolar, licensed under the **Apache License, Version 2.0**

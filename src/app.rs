@@ -4897,6 +4897,11 @@ impl BasaltApp {
                     }
                     ui.add_space(6.0);
                     ui.label(
+                        RichText::new("本项目许可：MIT License（见安装目录 LICENSE）")
+                            .size(11.0)
+                            .color(theme::FAINT),
+                    );
+                    ui.label(
                         RichText::new("第三方组件：miniblink (Apache-2.0) · Chromium (BSD-3-Clause)")
                             .size(11.0)
                             .color(theme::FAINT),

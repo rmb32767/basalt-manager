@@ -52,13 +52,15 @@ def main():
             continue
         # Title / section headings in bold, everything else normal.
         is_heading = (
-            s.startswith("BasaltManager 最终用户许可协议")
+            s.startswith("MIT License")
+            or s.startswith("第三方组件说明")
+            or s.startswith("BasaltManager 最终用户许可协议")
             or s.startswith("版本：")
             or (len(s) <= 24 and (s.startswith("一、") or s.startswith("二、") or s.startswith("三、")
                                   or s.startswith("四、") or s.startswith("五、") or s.startswith("六、")
                                   or s.startswith("七、") or s.startswith("八、")))
         )
-        if s.startswith("BasaltManager 最终用户许可协议"):
+        if s.startswith("MIT License") or s.startswith("BasaltManager 最终用户许可协议"):
             body.append("\\pard\\qc\\b\\fs28 %s\\b0\\fs18\\par" % esc(s))
         elif is_heading:
             body.append("\\pard\\b %s\\b0\\par" % esc(s))

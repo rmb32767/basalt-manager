@@ -89,9 +89,9 @@ Command-line diagnostics: `basalt-launcher.exe selfcheck [report file]`, `basalt
 
 ## Licence and third-party components
 
-Use the Basalt engine and its dependencies under their respective licences. This project's source code is intended only for launching and managing local Basalt models.
+This project (BasaltManager launcher) is licensed under the **MIT License**; see [`LICENSE`](LICENSE).
 
-The built-in WebUI uses **miniblink** (`mb.dll`, official x64 binary, unmodified):
+The built-in WebUI uses **miniblink** (`mb.dll`, official x64 binary, unmodified). Bundled third-party components are **not** covered by the MIT License and remain under their original licences:
 
 - miniblink (miniblink49): Copyright 2019 weolar, **Apache License 2.0**, https://github.com/weolar/miniblink49 ; full licence text in [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
 - miniblink is built on Chromium/Blink; Chromium and other embedded components remain under their respective licences (Chromium: BSD 3-Clause), see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`licenses/Chromium-BSD-3-Clause.txt`](licenses/Chromium-BSD-3-Clause.txt).
