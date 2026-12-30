@@ -4439,6 +4439,55 @@ impl BasaltApp {
                     .inner_margin(egui::Margin { left: 10, right: 10, top: 8, bottom: 8 })
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                        if group == "自定义参数" {
+                            let row_w = ui.available_width();
+                            ui.add_space(6.0);
+                            ui.label(RichText::new("自定义参数").size(13.0).color(theme::TEXT));
+                            ui.add_space(4.0);
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(
+                                        "以下内容会原样追加到 basalt.exe serve 启动命令的末尾（例如 --threads 8 或 --ram-reserve-mib 1024）。\
+支持多行，每行一条；不校验参数合法性，请自行确认引擎支持。自定义参数不参与「导出配置 JSON」。",
+                                    )
+                                    .size(11.5)
+                                    .color(theme::FAINT),
+                                )
+                                .wrap(),
+                            );
+                            ui.add_space(8.0);
+                            let val = launch.values.entry("custom-args".to_string()).or_default();
+                            theme::text_area(
+                                ui,
+                                val,
+                                (row_w - 8.0).max(120.0),
+                                8,
+                                "每行一个参数，例如：\n--ram-reserve-mib 1024\n--threads 8",
+                            );
+                            ui.add_space(8.0);
+                            let extra = val.clone();
+                            let mut parts: Vec<&str> = Vec::new();
+                            for line in extra.lines() {
+                                let t = line.trim();
+                                if !t.is_empty() {
+                                    parts.push(t);
+                                }
+                            }
+                            if parts.is_empty() {
+                                ui.label(RichText::new("当前未设置自定义参数。").size(11.5).color(theme::FAINT));
+                            } else {
+                                ui.label(
+                                    RichText::new(format!("将追加到启动命令末尾：{}", parts.join(" ")))
+                                        .size(11.5)
+                                        .color(theme::OK),
+                                );
+                                ui.add_space(6.0);
+                                if theme::button(ui, "清空", theme::Btn::Normal, true, 64.0, 26.0).clicked() {
+                                    val.clear();
+                                }
+                            }
+                            ui.add_space(4.0);
+                        } else {
                         for p in &filtered {
                             let row_w = ui.available_width();
                             let (row_rect, _) =
@@ -4496,6 +4545,7 @@ impl BasaltApp {
                                     theme::FAINT,
                                 );
                             }
+                        }
                         }
                     });
             });

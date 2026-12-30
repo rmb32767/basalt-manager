@@ -2,7 +2,7 @@
 
 BasaltManager is a Windows desktop launcher for the Basalt local large-language-model engine, rewritten in Rust. It brings engine installation, model management, launch parameters, built-in chat, run logs, WebUI and self-check into a single interface so you can get started quickly and use it day to day.
 
-Current version: 1.1.0.
+Current version: 1.1.1.
 
 > **Platform notice: this launcher supports Windows (64-bit) only. Linux, macOS and other operating systems are not supported.**
 
@@ -13,7 +13,7 @@ Current version: 1.1.0.
 - Overview: live CPU, memory (including remaining system commit), GPU (sampled directly through NVML, no repeated `nvidia-smi` subprocesses), VRAM, disk, network and engine decode/prefill metrics.
 - Download & Install: runtime environment checks, Basalt engine version management, download source and proxy fallback.
 - Model list: register local `.basalt` models and inspect format, size, status and path.
-- Launch parameters: 153 engine parameters grouped by category, with search, recommended presets, VRAM presets and multi-GPU configuration.
+- Launch parameters: 153 engine parameters grouped by category, with search, recommended presets, VRAM presets and multi-GPU configuration; the Custom Parameters group accepts arbitrary extra command-line arguments (multi-line) appended verbatim to the end of the launch command.
 - Built-in chat: conversation management, chat/plan/execute modes, streaming output, full Markdown rendering, tool-call cards and parameter overrides.
 - Run log: start/stop the server, filter, save and inspect logs, health checks and simple API tests.
 - Smart start: automatically sleeps after the configured idle time to release VRAM and memory, wakes on any incoming request, and reports state changes via tray toast notifications.
@@ -52,7 +52,7 @@ copy /Y mb.dll target\release\mb.dll
 installer\build_msi.bat
 ```
 
-The script uses WiX v4 to produce `dist\BasaltManager-1.1.0-x64.msi`, containing `basalt-launcher.exe`, `mb.dll`, the documentation and the third-party notices (`THIRD_PARTY_NOTICES.md`, `LICENSES\`).
+The script uses WiX v4 to produce `dist\BasaltManager-1.1.1-x64.msi`, containing `basalt-launcher.exe`, `mb.dll`, the documentation and the third-party notices (`THIRD_PARTY_NOTICES.md`, `LICENSES\`).
 
 ## Usage
 

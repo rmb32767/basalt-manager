@@ -381,6 +381,9 @@ impl LaunchValues {
             sb.push_str(&quote(m));
         }
         for p in build() {
+            if p.key == "custom-args" {
+                continue;
+            }
             let value = self.get(p.key);
             if p.kind == Kind::Switch {
                 let is_on = value.eq_ignore_ascii_case("true");
@@ -415,6 +418,14 @@ impl LaunchValues {
         }
         if self.use_python && Path::new(venv_python).is_file() {
             sb.push_str(&format!(" --python {}", quote(venv_python)));
+        }
+        // 自定义参数：原样追加到启动命令末尾，多行按行以空格拼接
+        for line in self.get("custom-args").lines() {
+            let t = line.trim();
+            if !t.is_empty() {
+                sb.push(' ');
+                sb.push_str(t);
+            }
         }
         sb.trim().to_string()
     }

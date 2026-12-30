@@ -41,7 +41,7 @@ pub const DEFAULT_LISTEN_HOST: &str = "0.0.0.0";
 pub const LOOPBACK_HOST: &str = "127.0.0.1";
 pub const DEFAULT_PORT: i32 = 39281;
 pub const APP_NAME: &str = "BasaltManager";
-pub const APP_VERSION: &str = "1.1.0";
+pub const APP_VERSION: &str = "1.1.1";
 pub const AUTHOR: &str = "rmb32767";
 pub const AUTHOR_GITHUB: &str = "github.com/rmb32767";
 pub const BASALT_REPO: &str = "jesdga95/basalt";
@@ -76,6 +76,8 @@ pub fn build() -> Vec<Param> {
         p!("vision", "视觉输入", "常用", Combo, "", "off / dynamic / cpu / 显卡编号", Entry, ["", "off", "dynamic", "cpu", "0", "1"]),
         p!("mock-engine", "Mock 引擎（测试）", "常用", Switch, "false", "不加载模型，用于验证服务器/客户端", Server),
         p!("open", "就绪后打开网页", "常用", Switch, "false", "启动完成后自动打开浏览器", Server),
+        // 自定义参数（紧跟在常用之后，便于发现）
+        p!("custom-args", "自定义参数", "自定义参数", Text, "", "原样追加到启动命令末尾，支持多行；不校验参数合法性", Cli),
         // 服务器
         p!("alias", "模型别名", "服务器", Text, "", "API 中显示的模型名", Entry),
         p!("api-key", "API 密钥", "服务器", Text, "", "仅命令行；设置后 /v1/* 需要鉴权", Cli),

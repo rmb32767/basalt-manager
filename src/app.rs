@@ -594,6 +594,13 @@ impl BasaltApp {
         app.web_url = format!("http://{}:{}/", LOOPBACK_HOST, app.port);
         app.web_mode = app.settings.web_open_mode.clone();
         app.launch_group = groups().first().map(|s| s.to_string()).unwrap_or_default();
+        // 调试/截图用途：设置 BASALT_START_GROUP 可直接打开启动参数页的指定分组
+        if let Ok(g) = std::env::var("BASALT_START_GROUP") {
+            if groups().iter().any(|x| *x == g.as_str()) {
+                app.launch_group = g;
+                app.page = Page::Launch;
+            }
+        }
         if app.launch.get("max-context").trim().is_empty() {
             app.launch.set("max-context", "524288");
         }
@@ -4564,10 +4571,13 @@ impl BasaltApp {
 
         // 底部固定的设置区
         let groups_list = groups();
+        let fixed_bottom = 42.0 + 32.0 + 32.0 + 32.0 + 30.0 * 3.0 + 8.0;
+        let groups_max_h = (ui.available_height() - fixed_bottom - 10.0).max(120.0);
+        let groups_h = (30.0 * groups_list.len() as f32).min(groups_max_h);
         let bottom_h = 42.0
             + if self.nav_settings_open {
                 32.0 + 32.0
-                    + if self.nav_launch_open { 30.0 * groups_list.len() as f32 } else { 0.0 }
+                    + if self.nav_launch_open { groups_h } else { 0.0 }
                     + 32.0
                     + 30.0 * 3.0
                     + 8.0
@@ -4607,13 +4617,20 @@ impl BasaltApp {
                 }
             }
             if self.nav_launch_open {
-                for g in &groups_list {
-                    let sel = self.page == Page::Launch && self.launch_group == *g;
-                    if nav_row(ui, "", g, sel, 2, None).clicked() {
-                        self.launch_group = g.to_string();
-                        self.page = Page::Launch;
-                    }
-                }
+                egui::ScrollArea::vertical()
+                    .id_salt("nav_launch_groups")
+                    .max_height(groups_max_h)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                        for g in &groups_list {
+                            let sel = self.page == Page::Launch && self.launch_group == *g;
+                            if nav_row(ui, "", g, sel, 2, None).clicked() {
+                                self.launch_group = g.to_string();
+                                self.page = Page::Launch;
+                            }
+                        }
+                    });
             }
             if nav_row(ui, "", "运行日志", self.page == Page::Run, 1, None).clicked() {
                 self.page = Page::Run;
