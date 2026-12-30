@@ -41,7 +41,7 @@ pub const DEFAULT_LISTEN_HOST: &str = "0.0.0.0";
 pub const LOOPBACK_HOST: &str = "127.0.0.1";
 pub const DEFAULT_PORT: i32 = 39281;
 pub const APP_NAME: &str = "BasaltManager";
-pub const APP_VERSION: &str = "1.1.1";
+pub const APP_VERSION: &str = "1.1.2";
 pub const AUTHOR: &str = "rmb32767";
 pub const AUTHOR_GITHUB: &str = "github.com/rmb32767";
 pub const BASALT_REPO: &str = "jesdga95/basalt";
@@ -89,8 +89,6 @@ pub fn build() -> Vec<Param> {
         p!("fit-max-tokens", "钳制 max_tokens", "服务器", Switch, "false", "按剩余上下文截断而不是返回 400", Entry),
         p!("lazy", "延迟加载", "服务器", Switch, "false", "启动时不加载，首个请求再加载", Entry),
         p!("idle-unload", "空闲卸载（秒）", "服务器", Int, "", "空闲这么久后卸载模型释放显存", Entry),
-        p!("idle-sleep", "空闲休眠（秒）", "服务器", Int, "", "仅 Linux：释放显存保留内存", Entry),
-        p!("model-cache-mib", "驻留模型缓存 MiB", "服务器", Int, "", "多模型时在内存中暂存切换走的模型", Server),
         p!("max-loaded-models", "同时加载模型数", "服务器", Int, "", "默认 1", Server),
         p!("max-queue", "最大排队数", "服务器", Int, "", "超过返回 429", Server),
         p!("queue-timeout", "排队超时（秒）", "服务器", Int, "", "超过返回 503", Server),
@@ -100,6 +98,7 @@ pub fn build() -> Vec<Param> {
         p!("max-payload-mib", "最大请求体 MiB", "服务器", Int, "", "默认 256", Server),
         p!("health-loading", "加载中 /health", "服务器", Combo, "", "200 或 503", Server, ["", "200", "503"]),
         p!("debug", "调试日志", "服务器", Switch, "false", "每个请求一行并输出原始模型文本", Server),
+        p!("log-colors", "日志 ANSI 颜色", "服务器", Combo, "", "auto / on / off，默认 auto；auto 在终端着色，除非 TERM=dumb 或设置了 NO_COLOR（0.12.0+）", Server, ["", "auto", "on", "off"]),
         p!("request-lines", "请求摘要行", "服务器", Switch, "false", "在标准输出打印每请求摘要", Server),
         p!("gbnf-grammar", "允许请求自带 GBNF", "服务器", Combo, "", "on / off", Server, ["", "on", "off"]),
         p!("more-samplers", "更多采样器", "服务器", Combo, "", "on / off，允许 tfs/typical/top-a 等", Server, ["", "on", "off"]),
@@ -118,8 +117,10 @@ pub fn build() -> Vec<Param> {
         p!("gpu-share", "多卡份额", "GPU", Text, "", "如 3,1；顺序对应 gpu", Entry),
         p!("peer-reserve-mib", "副卡保留显存 MiB", "GPU", Int, "", "默认 600", Engine),
         p!("vram-reserve-mib", "主卡保留显存 MiB", "GPU", Int, "", "按模型自动；0 表示不保留", Engine),
+        p!("diag-tensor-link", "Tensor 链路诊断", "GPU", Combo, "", "仅 gpu-mode tensor：p2p 直接写对方显存（无 peer 访问会失败）/ host 走锁页主机内存（0.12.0+）", Engine, ["", "host", "p2p"]),
         // 上下文 / KV
         p!("kv-resident", "常驻 KV 单元", "上下文 / KV", Int, "", "仅部分模型；0 关闭", Engine),
+        p!("kv-disk", "KV 磁盘目录", "上下文 / KV", Path, "", "Qwen3.8-Flash-Next / Qwen4-35B-A3B：把流式 KV 块放到该目录，仅保留显存常驻槽、缩放与暂存环（0.12.0+）；需显式 --kv-resident ≥ 20480 且单对话", Engine),
         p!("rope-scaling", "RoPE 扩展", "上下文 / KV", Combo, "", "none / linear / yarn", Engine, ["", "none", "linear", "yarn"]),
         p!("rope-scale", "RoPE 倍数", "上下文 / KV", Num, "", "linear/yarn 的因子", Engine),
         p!("rope-freq-base", "RoPE freq base", "上下文 / KV", Num, "", "0 使用模型自带值", Engine),
@@ -158,6 +159,7 @@ pub fn build() -> Vec<Param> {
         p!("short-read", "短读窗口", "提示处理", Int, "", "默认 64；0 关闭", Engine),
         p!("no-prompt-skip", "禁用 Prompt Skip", "提示处理", Switch, "false", "仅 DeepSeek；更慢但数学相同", Engine),
         p!("no-prompt-split", "副卡不读长提示", "提示处理", Switch, "false", "Qwen4-35B-A3B 多卡 peer 模式：长提示全部由主卡读取，副卡仍计算其专家行（0.9.0+）", Engine),
+        p!("terse", "Qwen Sharp 简明块", "提示处理", Switch, "false", "为未设置 chat_template_kwargs.terse 的请求追加 Qwen Sharp terse 块；请求自身值优先（仅 Qwen4，0.12.0+）", Entry),
         // 草稿 / 推测
         p!("drafter", "草稿器", "草稿 / 推测", Combo, "", "dmtp / dflash2 / mtp", Engine, ["", "dmtp", "dflash2", "mtp"]),
         p!("dmtp-weights", "DMTP 草稿权重", "草稿 / 推测", Combo, "", "nvfp4（默认）/ bf16；仅 Qwen4-35B-A3B", Engine, ["", "nvfp4", "bf16"]),
@@ -190,18 +192,18 @@ pub fn build() -> Vec<Param> {
         p!("conversation-cache-disk-min-tokens", "磁盘缓存最小 token", "槽位 / 缓存", Int, "", "按模型下限", Engine),
         p!("conversation-cache-dir", "磁盘缓存目录", "槽位 / 缓存", Path, "", "默认模型缓存目录", Engine),
         p!("conversation-idle-seconds", "空闲对话移出显存（秒）", "槽位 / 缓存", Int, "", "对话超过该秒数无新轮次后移出显存（有分层则转内存/磁盘，否则丢弃）；0 永不（默认）（0.9.0+）", Engine),
-        // 视觉 / 控制向量
-        p!("vision-exe", "视觉编码器路径", "视觉 / 控制向量", Path, "", "默认引擎旁的 basalt-vision", Entry),
-        p!("media-cache", "媒体缓存", "视觉 / 控制向量", Switch, "false", "vision=dynamic 时缓存图像嵌入", Entry),
-        p!("image-url-host", "允许的图像 URL 主机", "视觉 / 控制向量", Multi, "", "可重复", Server),
-        p!("image-dir", "允许的图像目录", "视觉 / 控制向量", Multi, "", "可重复", Server),
-        p!("image-remote-only", "本机也按远程处理", "视觉 / 控制向量", Switch, "false", "", Server),
-        p!("video-max-tokens", "视频最大 token", "视觉 / 控制向量", Int, "", "64..262144", Entry),
-        p!("control-vector", "控制向量文件", "视觉 / 控制向量", Path, "", "Flash-Next 专用", Engine),
-        p!("control-vector-scaled", "缩放控制向量", "视觉 / 控制向量", Text, "", "FILE:SCALE,...", Engine),
-        p!("control-vector-layer-range", "控制向量层范围", "视觉 / 控制向量", Text, "", "如 1 20", Engine),
-        p!("cvec-mode", "控制向量模式", "视觉 / 控制向量", Combo, "", "add / project", Engine, ["", "add", "project"]),
-        p!("cvec-dir", "控制向量方向", "视觉 / 控制向量", Text, "", "per-layer 或 single:L", Engine),
+        p!("conversation-cache-page-lock", "对话缓存锁页", "槽位 / 缓存", Combo, "", "锁页常驻内存的对话缓存层；off 时仍工作但可被系统换出（默认 on，0.12.0+）", Engine, ["", "on", "off"]),
+        p!("conversation-cache-park-mode", "对话缓存落盘方式", "槽位 / 缓存", Combo, "", "auto / stream / image，默认 auto；auto 在内存层放不下或无法接纳时从会话流式写入，核显优先流式（0.12.0+）", Engine, ["", "auto", "stream", "image"]),
+        p!("late-edit-checkpoint", "尾部编辑检查点", "槽位 / 缓存", Switch, "false", "为长文本尾部编辑多保存一个较早边界；需单槽位、有备用检查点且无对话 RAM/磁盘分层（0.12.0+）", Engine),
+        // 视觉 / 适配器
+        p!("vision-exe", "视觉编码器路径", "视觉 / 适配器", Path, "", "默认引擎旁的 basalt-vision", Entry),
+        p!("vision-cache-mib", "视觉缓存 MiB", "视觉 / 适配器", Int, "1024", "每个编码器的图像/视频嵌入缓存，默认 1024；0 用后即弃；media-cache 开启时校验字节也占内存（0.12.0+）", Entry),
+        p!("media-cache", "媒体缓存", "视觉 / 适配器", Switch, "false", "vision=dynamic 时缓存图像嵌入", Entry),
+        p!("image-url-host", "允许的图像 URL 主机", "视觉 / 适配器", Multi, "", "可重复", Server),
+        p!("image-dir", "允许的图像目录", "视觉 / 适配器", Multi, "", "可重复", Server),
+        p!("image-remote-only", "本机也按远程处理", "视觉 / 适配器", Switch, "false", "", Server),
+        p!("video-max-tokens", "视频最大 token", "视觉 / 适配器", Int, "", "64..262144", Entry),
+        p!("adapter", "适配器（LoRA / 控制向量）", "视觉 / 适配器", Text, "", "文件路径，或 JSON {file, scale, layers:[A,B], mode:add|project, decode-only}；多个用自定义参数多次 --adapter；Flash-Next / Qwen4-35B-A3B / Muse Glimmer 1.5 / Mistral 5 Nano / DeepSeek 4.1（0.12.0+，替代旧控制向量参数）", Entry),
         // 采样
         p!("temperature", "temperature", "采样", Num, "", "模型默认", Entry),
         p!("top-p", "top-p", "采样", Num, "", "模型默认", Entry),
@@ -243,7 +245,8 @@ pub fn groups() -> Vec<&'static str> {
 }
 
 pub fn quote(value: &str) -> String {
-    format!("\"{}\"", value)
+    // 双引号按 Windows 命令行规则转义，便于传 JSON 等含引号的参数值
+    format!("\"{}\"", value.replace('"', "\\\""))
 }
 
 /// 解析 524288、"512k"、"1M" 为十进制整数字符串；非法返回空串。
